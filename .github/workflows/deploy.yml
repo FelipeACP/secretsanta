@@ -42,6 +42,7 @@ jobs:
         run: yarn vite build
         env:
           VITE_BASE_URL: '/${{ github.event.repository.name }}'
+          VITE_GOOGLE_APPS_SCRIPT_URL: '${{ vars.VITE_GOOGLE_APPS_SCRIPT_URL }}'
 
       - name: Setup Pages
         uses: actions/configure-pages@v4

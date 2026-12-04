@@ -146,7 +146,7 @@ export function Home() {
     </div>,
     <MenuItem
       key={`giftSuggestions`}
-      to="#/gift-suggestions"
+      to="/gift-suggestions"
       icon={<Gift className={`text-green-600`} weight={`bold`} />}
     >
       {t(`giftSuggestions.menuTitle`)}

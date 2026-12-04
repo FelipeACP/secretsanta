@@ -4,8 +4,8 @@ import { useSearchParams, Link } from "react-router-dom";
 import { decryptText } from "../utils/crypto";
 import { PostCard } from "../components/PostCard";
 import { Trans, useTranslation } from "react-i18next";
-import { MenuItem, SideMenu } from "../components/SideMenu";
-import { ArrowLeft, Info } from "@phosphor-icons/react";
+import { MenuItem } from "../components/SideMenu";
+import { ArrowLeft, Gift, Info, Plus } from "@phosphor-icons/react";
 import { motion } from "framer-motion";
 import CryptoJS from "crypto-js";
 import { Layout } from "../components/Layout";
@@ -82,9 +82,26 @@ export function Pairing() {
     );
   }
 
+  const menuItems = [
+    <MenuItem
+      key="startYourOwn"
+      to="/"
+      icon={<ArrowLeft className="text-red-700" weight="bold" />}
+    >
+      {t("pairing.startYourOwn")}
+    </MenuItem>,
+    <MenuItem
+      key="giftSuggestions"
+      to="/gift-suggestions"
+      icon={<Gift className="text-green-600" weight="bold" />}
+    >
+      {t("giftSuggestions.menuTitle")}
+    </MenuItem>,
+  ];
+
   return (
-    <Layout>
-      <div>
+    <Layout menuItems={menuItems}>
+      <div className="w-full max-w-2xl">
         {!loading && assignment && (
           <motion.div
             initial={{ rotateZ: -360 * 1, scale: 0 }}
@@ -111,7 +128,7 @@ export function Pairing() {
               </div>
               {(instructions || assignment[1].hint) && (
                 <div className="mt-6 flex p-4 bg-gray-50 rounded-lg leading-6 text-gray-600 whitespace-pre-wrap">
-                  <div className="mr-4">
+                  <div className="mr-4 shrink-0">
                     <Info size={24} />
                   </div>
                   <div className="space-y-2">
@@ -120,6 +137,32 @@ export function Pairing() {
                   </div>
                 </div>
               )}
+
+              <div className="mt-6 pt-6 border-t border-red-100 flex flex-col sm:flex-row gap-3 justify-center">
+                <Link
+                  to={`/gift-suggestions?person=${encodeURIComponent(
+                    assignment[1].name
+                  )}`}
+                  className="inline-flex items-center justify-center gap-2 bg-red-700 hover:bg-red-800 text-white font-semibold py-2.5 px-4 rounded-lg transition-colors shadow-sm text-sm sm:text-base"
+                >
+                  <Gift size={18} weight="bold" />
+                  <span>
+                    {t("pairing.viewReceiverGifts", {
+                      name: assignment[1].name,
+                    })}
+                  </span>
+                </Link>
+
+                <Link
+                  to={`/gift-suggestions?addFor=${encodeURIComponent(
+                    assignment[0]
+                  )}`}
+                  className="inline-flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-semibold py-2.5 px-4 rounded-lg transition-colors shadow-sm text-sm sm:text-base"
+                >
+                  <Plus size={18} weight="bold" />
+                  <span>{t("pairing.addMyGifts")}</span>
+                </Link>
+              </div>
             </PostCard>
           </motion.div>
         )}

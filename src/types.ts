@@ -18,11 +18,19 @@ export interface ReceiverData {
   hint?: string;
 }
 
-// Gift suggestion data from Google Sheets
+// Gift suggestion data from Google Sheets / Apps Script
 export interface GiftSuggestion {
+  id: string;
   timestamp: string;
   person: string;
   gift: string;
   details: string;
+  link?: string;
+}
+
+export interface GiftSuggestionInput {
+  person: string;
+  gift: string;
+  details?: string;
   link?: string;
 }
