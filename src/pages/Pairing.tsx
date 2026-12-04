@@ -1,7 +1,8 @@
 import "@fontsource/dancing-script/700.css";
 import { useEffect, useState } from "react";
-import { useSearchParams, Link } from "react-router-dom";
+import { useParams, useSearchParams, Link } from "react-router-dom";
 import { decryptText } from "../utils/crypto";
+import { decodeCompactPairingToken } from "../utils/links";
 import { PostCard } from "../components/PostCard";
 import { Trans, useTranslation } from "react-i18next";
 import { MenuItem } from "../components/SideMenu";
@@ -50,6 +51,7 @@ async function loadPairing(
 
 export function Pairing() {
   const { t } = useTranslation();
+  const { token } = useParams<{ token?: string }>();
   const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -61,8 +63,14 @@ export function Pairing() {
   useEffect(() => {
     const decryptReceiver = async () => {
       try {
-        setAssignment(await loadPairing(searchParams));
-        setInstructions(searchParams.get("info"));
+        if (token) {
+          const decoded = await decodeCompactPairingToken(token);
+          setAssignment([decoded.giver, decoded.receiver]);
+          setInstructions(decoded.instructions);
+        } else {
+          setAssignment(await loadPairing(searchParams));
+          setInstructions(searchParams.get("info"));
+        }
       } catch (err) {
         console.error("Decryption error:", err);
         setError(t("pairing.error"));
@@ -72,7 +80,7 @@ export function Pairing() {
     };
 
     decryptReceiver();
-  }, [searchParams, t]);
+  }, [token, searchParams, t]);
 
   if (error) {
     return (

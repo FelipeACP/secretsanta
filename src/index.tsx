@@ -35,6 +35,10 @@ const router = createHashRouter([
     element: <Pairing />,
   },
   {
+    path: "/p/:token",
+    element: <Pairing />,
+  },
+  {
     path: "/gift-suggestions",
     element: <GiftSuggestions />,
   },
