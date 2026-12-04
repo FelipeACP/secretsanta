@@ -6,16 +6,30 @@ import { AccordionContainer } from "../components/AccordionContainer";
 import { ParticipantsList } from "../components/ParticipantsList";
 import { ParticipantsTextView } from "../components/ParticipantsTextView";
 import { SecretSantaLinks } from "../components/SecretSantaLinks";
-import { Participant, Rule } from "../types";
+import { FixedRules, Participant, Rule } from "../types";
 import { Link } from "react-router-dom";
 import { PostCard } from "../components/PostCard";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { MenuItem } from "../components/SideMenu";
 import { PageTransition } from "../components/PageTransition";
-import { Code, Gift, Heart, Rows, Star } from "@phosphor-icons/react";
+import {
+  CalendarBlank,
+  Code,
+  CurrencyCircleDollar,
+  Gift,
+  MapPin,
+  PencilSimple,
+  Rows,
+} from "@phosphor-icons/react";
 import { Settings } from "../components/Settings";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { Layout } from "../components/Layout";
+import {
+  DEFAULT_FIXED_RULES,
+  formatFixedRulesText,
+  hasAnyFixedRule,
+  migrateFixedRules,
+} from "../utils/fixedRules";
 
 function migrateParticipants(value: any) {
   // The first release of the new tool used an array of participants.
@@ -99,10 +113,26 @@ export function Home() {
     null,
     migrateAssignments,
   );
-  const [instructions, setInstructions] = useLocalStorage<string>(
-    "secretSantaInstructions",
-    "",
+  const [fixedRules, setFixedRules] = useLocalStorage<FixedRules>(
+    "secretSantaFixedRules",
+    (() => {
+      try {
+        const legacyRaw = localStorage.getItem("secretSantaInstructions");
+        if (legacyRaw) {
+          const legacyParsed = JSON.parse(legacyRaw);
+          if (typeof legacyParsed === "string" && legacyParsed.trim()) {
+            return migrateFixedRules(null, legacyParsed);
+          }
+        }
+      } catch {
+        // Ignora caso não seja JSON válido
+      }
+      return { ...DEFAULT_FIXED_RULES };
+    })(),
+    (val) => migrateFixedRules(val),
   );
+
+  const formattedFixedRules = formatFixedRulesText(fixedRules);
 
   const [selectedParticipantId, setSelectedParticipantId] = useState<
     string | null
@@ -165,9 +195,85 @@ export function Home() {
           <div className="lg:flex-[6_6_0%]">
             <PostCard>
               <div className="space-y-4">
-                <h1 className="text-xl sm:text-2xl font-bold mb-4 text-red-700">
+                <h1 className="text-xl sm:text-2xl font-bold text-red-700">
                   {t("home.title")}
                 </h1>
+
+                {hasAnyFixedRule(fixedRules) && (
+                  <div className="p-4 bg-amber-50/80 border border-amber-200 rounded-lg space-y-2.5 text-sm text-gray-700">
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="font-semibold text-red-800">
+                        {t("home.fixedRulesCardTitle")}
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={() => setOpenSection("settings")}
+                        className="text-xs text-red-700 hover:text-red-900 inline-flex items-center gap-1 font-medium"
+                      >
+                        <PencilSimple size={14} weight="bold" />
+                        {t("home.editFixedRules")}
+                      </button>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      {fixedRules.budget.trim() && (
+                        <div className="flex items-center gap-2">
+                          <CurrencyCircleDollar
+                            size={18}
+                            className="text-green-600 shrink-0"
+                            weight="bold"
+                          />
+                          <span>
+                            <strong>{t("settings.budgetShort")}:</strong>{" "}
+                            {fixedRules.budget.trim()}
+                          </span>
+                        </div>
+                      )}
+                      {fixedRules.date.trim() && (
+                        <div className="flex items-center gap-2">
+                          <CalendarBlank
+                            size={18}
+                            className="text-red-600 shrink-0"
+                            weight="bold"
+                          />
+                          <span>
+                            <strong>{t("settings.dateShort")}:</strong>{" "}
+                            {fixedRules.date.trim()}
+                          </span>
+                        </div>
+                      )}
+                      {fixedRules.location.trim() && (
+                        <div className="flex items-center gap-2">
+                          <MapPin
+                            size={18}
+                            className="text-blue-600 shrink-0"
+                            weight="bold"
+                          />
+                          <span>
+                            <strong>{t("settings.locationShort")}:</strong>{" "}
+                            {fixedRules.location.trim()}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    {fixedRules.notes.trim() && (
+                      <p className="text-xs sm:text-sm text-gray-600 whitespace-pre-wrap pt-1 border-t border-amber-200/70">
+                        {fixedRules.notes.trim()}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                <div className="pt-1">
+                  <Link
+                    to="/gift-suggestions"
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-green-700 hover:text-green-800"
+                  >
+                    <Gift size={18} weight="bold" />
+                    {t("home.goToGiftSuggestions")}
+                  </Link>
+                </div>
               </div>
             </PostCard>
           </div>
@@ -205,8 +311,8 @@ export function Home() {
                 onToggle={() => setOpenSection("settings")}
               >
                 <Settings
-                  instructions={instructions}
-                  onChangeInstructions={setInstructions}
+                  fixedRules={fixedRules}
+                  onChangeFixedRules={setFixedRules}
                 />
               </Accordion>
 
@@ -218,7 +324,7 @@ export function Home() {
                 >
                   <SecretSantaLinks
                     assignments={assignments}
-                    instructions={instructions}
+                    instructions={formattedFixedRules}
                     participants={participants}
                     onGeneratePairs={handleGeneratePairs}
                   />

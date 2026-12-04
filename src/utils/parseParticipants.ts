@@ -25,24 +25,37 @@ export function formatParticipantText(participants: Record<string, Participant>)
       .filter(r => r.type === 'mustNot')
       .map(r => `!${participants[r.targetParticipantId]?.name ?? ''}`);
 
+    const phonePart = participant.phone?.trim()
+      ? [`[${participant.phone.trim()}]`]
+      : [];
+
     const hintPart = participant.hint
       ? [`(${participant.hint})`]
       : [];
 
-    return `${[participant.name, ...hintPart, ...mustRules, ...mustNotRules].join(' ')}\n`;
+    return `${[participant.name, ...phonePart, ...hintPart, ...mustRules, ...mustNotRules].join(' ')}\n`;
   }).join('');
 }
 
-const PAREN = /[!=(]/;
+const MARKER = /[!=\[(]/;
 
 export function parseParticipantsText(input: string, existingParticipants?: Record<string, Participant>): ParseResult {
   const lines = input.split('\n').map(line => line.trim());
   const result: Record<string, Participant> = {};
   const nameToId: Record<string, string> = {};
 
+  const existingByName = new Map<string, Participant>();
+  if (existingParticipants) {
+    for (const [key, participant] of Object.entries(existingParticipants)) {
+      existingByName.set(participant.name, participant);
+      existingByName.set(key, participant);
+    }
+  }
+
   const parsedLines: {
     line: number,
     name: string,
+    phone?: string,
     hint?: string,
     extra: string[],
   }[] = [];
@@ -51,25 +64,48 @@ export function parseParticipantsText(input: string, existingParticipants?: Reco
     const line = lines[i].trim();
     if (line === '') continue;
 
-    let splitIndex = PAREN.exec(line)?.index;
+    let splitIndex = MARKER.exec(line)?.index;
 
     const name = typeof splitIndex === 'number'
       ? line.slice(0, splitIndex).trim()
       : line.trim();
 
+    let phone: string | undefined;
     let hint: string | undefined;
-    if (typeof splitIndex === 'number' && line[splitIndex] === '(') {
-      let depth = 1;
-      let j = splitIndex + 1;
 
-      while (depth > 0 && j < line.length) {
-        if (line[j] === '(') depth++;
-        if (line[j] === ')') depth--;
-        j++;
+    if (typeof splitIndex === 'number') {
+      let cursor: number = splitIndex;
+      while (cursor < line.length) {
+        while (cursor < line.length && /\s/.test(line[cursor])) {
+          cursor++;
+        }
+
+        if (line[cursor] === '[') {
+          const endBracket = line.indexOf(']', cursor + 1);
+          if (endBracket === -1) {
+            phone = line.slice(cursor + 1).trim();
+            cursor = line.length;
+          } else {
+            phone = line.slice(cursor + 1, endBracket).trim();
+            cursor = endBracket + 1;
+          }
+        } else if (line[cursor] === '(') {
+          let depth = 1;
+          let j: number = cursor + 1;
+
+          while (depth > 0 && j < line.length) {
+            if (line[j] === '(') depth++;
+            if (line[j] === ')') depth--;
+            j++;
+          }
+
+          hint = line.slice(cursor + 1, j - 1);
+          cursor = j;
+        } else {
+          break;
+        }
       }
-
-      hint = line.slice(splitIndex + 1, j - 1);
-      splitIndex = j;
+      splitIndex = cursor;
     }
 
     const remainingPart = line.slice(splitIndex);
@@ -85,13 +121,14 @@ export function parseParticipantsText(input: string, existingParticipants?: Reco
     parsedLines.push({ 
       line: i + 1, 
       name: name.trim(), 
-      hint: hint?.trim(),
+      phone: phone?.trim() || undefined,
+      hint: hint?.trim() || undefined,
       extra: parts.filter(Boolean)
     });
   }
 
   // First pass: create participants and build name-to-id mapping
-  for (const {line, name, hint} of parsedLines) {
+  for (const {line, name, phone, hint} of parsedLines) {
     if (nameToId[name]) {
       return { 
         ok: false, 
@@ -101,9 +138,10 @@ export function parseParticipantsText(input: string, existingParticipants?: Reco
       };
     }
 
-    const id = existingParticipants?.[name]?.id ?? crypto.randomUUID();
+    const existing = existingByName.get(name);
+    const id = existing?.id ?? crypto.randomUUID();
     nameToId[name] = id;
-    result[id] = { id, name, hint, rules: [] };
+    result[id] = { id, name, phone, hint, rules: [] };
   }
 
   // Second pass: process rules

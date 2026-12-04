@@ -33,6 +33,14 @@ export function ParticipantsList({
     }));
   };
 
+  const updateParticipantPhone = (id: string, phone: string) => {
+    onChangeParticipants(produce(participants, draft => {
+      if (draft[id]) {
+        draft[id].phone = phone || undefined;
+      }
+    }));
+  };
+
   const removeParticipant = (id: string) => {
     onChangeParticipants(produce(participants, draft => {
       delete draft[id];
@@ -65,6 +73,7 @@ export function ParticipantsList({
             participantIndex={index}
             isLast={index === Object.keys(participants).length}
             onNameChange={(name) => updateParticipant(participant.id, name)}
+            onPhoneChange={(phone) => updateParticipantPhone(participant.id, phone)}
             onOpenRules={() => onOpenRules(participant.id)}
             onRemove={() => removeParticipant(participant.id)}
           />

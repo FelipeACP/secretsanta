@@ -169,4 +169,36 @@ describe('formatParticipantText', () => {
       'Charlie\n'
     );
   });
+
+  it('should format and parse optional phone numbers in brackets', () => {
+    const participants: Record<string, Participant> = {
+      'id1': {
+        id: 'id1',
+        name: 'Alice',
+        phone: '11999998888',
+        hint: 'likes cats',
+        rules: [{ type: 'mustNot', targetParticipantId: 'id2' }]
+      },
+      'id2': {
+        id: 'id2',
+        name: 'Bob',
+        rules: []
+      }
+    };
+
+    const formatted = formatParticipantText(participants);
+    expect(formatted).toBe(
+      'Alice [11999998888] (likes cats) !Bob\n' +
+      'Bob\n'
+    );
+
+    const parsed = parseParticipantsText(formatted, participants);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+
+    const alice = Object.values(parsed.participants).find(p => p.name === 'Alice');
+    expect(alice?.id).toBe('id1');
+    expect(alice?.phone).toBe('11999998888');
+    expect(alice?.hint).toBe('likes cats');
+  });
 }); 

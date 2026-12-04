@@ -7,6 +7,7 @@ interface ParticipantRowProps {
   participantIndex: number;
   isLast: boolean;
   onNameChange: (name: string) => void;
+  onPhoneChange: (phone: string) => void;
   onOpenRules: () => void;
   onRemove: () => void;
 }
@@ -16,25 +17,35 @@ export function ParticipantRow({
   participantIndex,
   isLast,
   onNameChange,
+  onPhoneChange,
   onOpenRules,
   onRemove,
 }: ParticipantRowProps) {
   const { t } = useTranslation();
 
   return (
-    <div className="flex gap-2">
+    <div className="flex flex-col sm:flex-row gap-2">
       <input
         type="text"
         value={participant.name}
         onChange={(e) => onNameChange(e.target.value)}
         className="flex-1 min-w-0 p-2 border rounded"
         placeholder={t('participants.enterName')}
-        tabIndex={participantIndex + 1}
+        tabIndex={participantIndex * 2 + 1}
         autoFocus={isLast && document.activeElement?.tagName !== 'INPUT' && window.innerWidth >= 768}
       />
 
       {!isLast && (
-        <>
+        <div className="flex gap-2">
+          <input
+            type="tel"
+            value={participant.phone ?? ''}
+            onChange={(e) => onPhoneChange(e.target.value)}
+            className="flex-1 sm:w-40 min-w-0 p-2 border rounded text-sm"
+            placeholder={t('participants.enterPhone')}
+            aria-label={t('participants.enterPhone')}
+            tabIndex={participantIndex * 2 + 2}
+          />
           <button
             onClick={onOpenRules}
             className={`px-2 sm:px-3 py-2 rounded hover:opacity-80 flex-shrink-0 ${
@@ -56,7 +67,7 @@ export function ParticipantRow({
           >
             <X className="h-4" weight="bold" />
           </button>
-        </>
+        </div>
       )}
     </div>
   );

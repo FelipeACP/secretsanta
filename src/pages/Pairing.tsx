@@ -127,14 +127,35 @@ export function Pairing() {
                 {assignment[1].name}
               </div>
               {(instructions || assignment[1].hint) && (
-                <div className="mt-6 flex p-4 bg-gray-50 rounded-lg leading-6 text-gray-600 whitespace-pre-wrap">
-                  <div className="mr-4 shrink-0">
-                    <Info size={24} />
-                  </div>
-                  <div className="space-y-2">
-                    {assignment[1].hint && <p>{assignment[1].hint}</p>}
-                    {instructions && <p>{instructions}</p>}
-                  </div>
+                <div className="mt-6 space-y-3">
+                  {assignment[1].hint && (
+                    <div className="flex p-4 bg-amber-50 border border-amber-200 rounded-lg leading-6 text-gray-700 whitespace-pre-wrap">
+                      <div className="mr-3 shrink-0 text-amber-600 mt-0.5">
+                        <Gift size={22} weight="bold" />
+                      </div>
+                      <div>
+                        <p className="font-semibold text-amber-900 text-sm mb-0.5">
+                          {t("pairing.receiverHintTitle", {
+                            name: assignment[1].name,
+                          })}
+                        </p>
+                        <p className="text-sm">{assignment[1].hint}</p>
+                      </div>
+                    </div>
+                  )}
+                  {instructions && (
+                    <div className="flex p-4 bg-gray-50 border border-gray-200 rounded-lg leading-6 text-gray-700 whitespace-pre-wrap">
+                      <div className="mr-3 shrink-0 text-red-700 mt-0.5">
+                        <Info size={22} weight="bold" />
+                      </div>
+                      <div>
+                        <p className="font-semibold text-gray-900 text-sm mb-1">
+                          {t("pairing.rulesTitle")}
+                        </p>
+                        <p className="text-sm">{instructions}</p>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 

@@ -6,8 +6,16 @@ export interface Rule {
 export interface Participant {
   id: string;
   name: string;
+  phone?: string;
   hint?: string;
   rules: Rule[];
+}
+
+export interface FixedRules {
+  budget: string;
+  date: string;
+  location: string;
+  notes: string;
 }
 
 export type Participants = Record<string, Participant>;
