@@ -1,5 +1,5 @@
 import { Check, Copy } from "@phosphor-icons/react";
-import { t } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 
 interface CopyButtonProps {
@@ -9,6 +9,7 @@ interface CopyButtonProps {
 }
 
 export function CopyButton({ textToCopy, className = "", children }: CopyButtonProps) {
+  const { t } = useTranslation();
   const [isCopied, setIsCopied] = useState(false);
 
   const handleCopy = async () => {

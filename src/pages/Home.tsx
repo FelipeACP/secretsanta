@@ -45,7 +45,7 @@ function migrateParticipants(value: any) {
             }) => {
               const targetParticipantId = ids.get(targetParticipant);
               return targetParticipantId ? { type, targetParticipantId } : null;
-            }
+            },
           )
           .filter((rule: any): rule is Rule => {
             return !!rule;
@@ -97,11 +97,11 @@ export function Home() {
   const [assignments, setAssignments] = useLocalStorage<GeneratedPairs | null>(
     "secretSantaAssignments",
     null,
-    migrateAssignments
+    migrateAssignments,
   );
   const [instructions, setInstructions] = useLocalStorage<string>(
     "secretSantaInstructions",
-    ""
+    "",
   );
 
   const [selectedParticipantId, setSelectedParticipantId] = useState<
@@ -118,7 +118,7 @@ export function Home() {
       alert(
         Object.keys(participants).length < 2
           ? t("errors.needMoreParticipants")
-          : t("errors.invalidPairs")
+          : t("errors.invalidPairs"),
       );
       return;
     }
@@ -128,22 +128,6 @@ export function Home() {
   };
 
   const menuItems = [
-    <div className="flex flex-col space-y-2 lg:flex-row lg:space-y-0 lg:space-x-2">
-      <MenuItem
-        key={`vanity`}
-        to="https://bsky.app/profile/mael.dev"
-        icon={<Star className={`text-orange-500`} weight={`fill`} />}
-      >
-        {t(`home.vanity`)}
-      </MenuItem>
-      <MenuItem
-        key={`sponsor`}
-        to="https://github.com/sponsors/arcanis?frequency=one-time&sponsor=arcanis"
-        icon={<Heart className={`text-red-700`} weight={`fill`} />}
-      >
-        {t(`home.sponsor`)}
-      </MenuItem>
-    </div>,
     <MenuItem
       key={`giftSuggestions`}
       to="/gift-suggestions"
@@ -163,7 +147,7 @@ export function Home() {
       title={t(
         isTextView
           ? "participants.switchToFormView"
-          : "participants.switchToTextView"
+          : "participants.switchToTextView",
       )}
     >
       {isTextView ? (
@@ -184,27 +168,6 @@ export function Home() {
                 <h1 className="text-xl sm:text-2xl font-bold mb-4 text-red-700">
                   {t("home.title")}
                 </h1>
-                <div className="space-y-4 text-gray-600">
-                  <Trans
-                    i18nKey="home.explanation"
-                    components={{
-                      p: <p />,
-                      githubLink: (
-                        <a
-                          className="text-blue-500 underline"
-                          href="https://github.com/arcanis/secretsanta/"
-                          target="_blank"
-                        />
-                      ),
-                      exampleLink: (
-                        <Link
-                          className="text-blue-500 underline"
-                          to="/pairing?from=Simba&to=c1w%2FUV9lXC12U578BHPYZhXxhsK0fPTqoQDU9CA7W581P%2BM%3D"
-                        />
-                      ),
-                    }}
-                  />
-                </div>
               </div>
             </PostCard>
           </div>

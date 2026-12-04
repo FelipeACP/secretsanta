@@ -1,10 +1,4 @@
-import { Translations } from "./config";
-
-export const pt: Translations = {
-  language: {
-    flag: "🇧🇷",
-    name: "Português",
-  },
+export const pt = {
   errors: {
     needMoreParticipants: "É necessário ter pelo menos 2 participantes!",
     invalidPairs:
