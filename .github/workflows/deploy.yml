@@ -31,6 +31,8 @@ jobs:
 
       - name: Install Dependencies
         run: corepack enable && yarn
+        env:
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
 
       - name: Run Tests
         run: yarn vitest
